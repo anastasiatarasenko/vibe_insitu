@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
-"""Береговая линия Natural Earth 10m (те же данные, что использует пакет cartopy
-для coastline('10m')). Пакет cartopy не требуется: полигоны рисуются напрямую
-в matplotlib. При первом запуске файл geojson автоматически скачивается.
+"""Natural Earth 10m coastline (the same data the cartopy package uses for
+coastline('10m')). No cartopy required: the polygons are drawn directly
+with matplotlib. The geojson file is downloaded automatically on the
+first run.
 """
 import json
-import os
 import urllib.request
 from pathlib import Path
 
@@ -21,13 +21,13 @@ _CACHE = None
 def _ensure_geojson():
     if not _GEOJSON.exists():
         _GEO_DIR.mkdir(parents=True, exist_ok=True)
-        print('Скачиваю береговую линию Natural Earth 10m (~10 МБ)…')
+        print('Downloading the Natural Earth 10m coastline (~10 MB)…')
         urllib.request.urlretrieve(_URL, _GEOJSON)
-        print('Сохранено в', _GEOJSON)
+        print('Saved to', _GEOJSON)
 
 
 def _rings():
-    """Все внешние контуры суши (exterior rings) из ne_10m_land.geojson."""
+    """All exterior land rings from ne_10m_land.geojson."""
     global _CACHE
     if _CACHE is None:
         _ensure_geojson()
@@ -45,17 +45,17 @@ def _rings():
             else:
                 continue
             for poly in polys:
-                rings.append(np.asarray(poly[0], dtype=float))  # внешний контур
+                rings.append(np.asarray(poly[0], dtype=float))  # exterior ring
         _CACHE = rings
     return _CACHE
 
 
 def add_land(ax, facecolor='#e6e0d3', edgecolor='#8a8171', lw=0.5,
              zorder=1, extent=(5, 145, 64, 88)):
-    """Заливка суши по береговой линии Natural Earth 10m.
+    """Fill the land with the Natural Earth 10m coastline.
 
-    extent=(lon0, lon1, lat0, lat1) — грубый фильтр по bbox (для скорости;
-    фактически клиппинг выполняет matplotlib по границам осей).
+    extent=(lon0, lon1, lat0, lat1) — coarse bbox filter (for speed only;
+    the actual clipping is done by matplotlib at the axes limits).
     """
     x0, x1, y0, y1 = extent
     pad = 10.0

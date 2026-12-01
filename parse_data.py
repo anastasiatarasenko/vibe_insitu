@@ -1,13 +1,13 @@
 # -*- coding: utf-8 -*-
-"""Разбор PANGAEA-файла ArcticCentury_nutrients.tab и выделение западного разреза.
+"""Parse the PANGAEA file ArcticCentury_nutrients.tab and extract the western section.
 
-Вход:  data/ArcticCentury_nutrients.tab
-       (скачать с https://doi.org/10.1594/PANGAEA.947808)
-Выход: data/ac2021.pkl      — все бутылочные пробы экспедиции
-       data/ac2021_west.pkl — западный разрез (AT21_001-5 … AT21_013-1)
-                              с добавленной колонкой NSUM = NO3 + NO2
+Input:  data/ArcticCentury_nutrients.tab
+        (included in this repository; source: https://doi.org/10.1594/PANGAEA.947808)
+Output: data/ac2021.pkl      — all bottle samples of the expedition
+        data/ac2021_west.pkl — western section (AT21_001-5 … AT21_013-1)
+                               with an added column NSUM = NO3 + NO2
 
-Заодно печатает базовую статистику по разрезу.
+Also prints basic statistics of the section.
 """
 from pathlib import Path
 import re
@@ -21,11 +21,11 @@ TAB = DATA / 'ArcticCentury_nutrients.tab'
 
 WEST = ['AT21_001-5', 'AT21_002-1', 'AT21_003-1', 'AT21_004-1', 'AT21_005-1',
         'AT21_006-1', 'AT21_007-1', 'AT21_008-1', 'AT21_009-1', 'AT21_010-1',
-        'AT21_012-1', 'AT21_013-1']  # станции AT21_011 в данных нет
+        'AT21_012-1', 'AT21_013-1']  # station AT21_011 does not exist in the data
 
 
 def parse_tab(tab_path):
-    """PANGAEA .tab -> DataFrame; LOCATION берётся из блока Event(s) в шапке."""
+    """PANGAEA .tab -> DataFrame; LOCATION is taken from the Event(s) header block."""
     raw = Path(tab_path).read_text(encoding='utf-8', errors='replace')
     events = {}
     rx = (r'(AT21[\w-]+)\s*\*\s*LATITUDE:\s*([\d.]+)\s*\*\s*LONGITUDE:\s*([\d.]+)'
@@ -49,7 +49,7 @@ def parse_tab(tab_path):
             df[c] = pd.to_numeric(df[c], errors='coerce')
 
     def evkey(e):
-        """'AT21001-5' в данных -> ключ события 'AT21_001-5' из шапки."""
+        """'AT21001-5' in the data -> event key 'AT21_001-5' from the header."""
         m = re.match(r'AT21(\d+)-(\w+)', str(e))
         return f'AT21_{int(m.group(1)):03d}-{m.group(2)}' if m else str(e)
 
@@ -59,28 +59,28 @@ def parse_tab(tab_path):
 
 def main():
     if not TAB.exists():
-        raise SystemExit('Нет файла ' + str(TAB) +
-                         '. Скачайте ArcticCentury_nutrients.tab с '
-                         'https://doi.org/10.1594/PANGAEA.947808 и положите в data/.')
+        raise SystemExit('Missing file ' + str(TAB) +
+                         '. Download ArcticCentury_nutrients.tab from '
+                         'https://doi.org/10.1594/PANGAEA.947808 and put it in data/.')
     DATA.mkdir(exist_ok=True)
     df = parse_tab(TAB)
     df.to_pickle(DATA / 'ac2021.pkl')
-    print('ac2021.pkl: %d строк, %d станций' % (len(df), df['Event'].nunique()))
+    print('ac2021.pkl: %d rows, %d stations' % (len(df), df['Event'].nunique()))
 
     sec = df[df['Event'].isin(WEST)].copy()
     sec['NSUM'] = sec['[NO3]- [µmol/l]'] + sec['[NO2]- [µmol/l]']
     sec = sec.sort_values('Latitude')
     sec.to_pickle(DATA / 'ac2021_west.pkl')
     Z = 'Depth water [m]'
-    print('западный разрез: %d проб, %d станций; широта %.2f–%.2f; глубина %.1f–%.1f м'
+    print('western section: %d samples, %d stations; latitude %.2f–%.2f; depth %.1f–%.1f m'
           % (len(sec), sec['Event'].nunique(), sec['Latitude'].min(),
              sec['Latitude'].max(), sec[Z].min(), sec[Z].max()))
 
-    # профиль дна по Elevation of event (глубина = -Elevation)
+    # bottom profile from "Elevation of event" (depth = -Elevation)
     bot = sec.groupby('Event').agg(lat=('Latitude', 'mean'),
                                    bottom=('Elevation [m]', 'mean')).sort_values('lat')
     bot['bottom'] = -bot['bottom']
-    print('\nПрофиль дна (Elevation of event):')
+    print('\nBottom profile (Elevation of event):')
     print(bot.round(1).to_string())
 
 

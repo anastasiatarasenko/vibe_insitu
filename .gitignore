@@ -1,4 +1,4 @@
-data/
+data/*.pkl
 figs/
 geo/
 __pycache__/

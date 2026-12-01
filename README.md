@@ -1,68 +1,75 @@
-# Гидрохимия западного разреза Arctic Century 2021 (грант РНФ 24-17-00041, «Северный полюс»)
+# Hydrochemistry of the Arctic Century 2021 western section (RSF grant 24-17-00041, "Severny Polus" program)
 
-Построение двух рисунков для отчёта по гидрохимии обеспечивающих экспедиций
-программы «Северный полюс»:
+Code to build two figures for the hydrochemistry report on the support
+expeditions of the "Severny Polus" (North Pole) program:
 
-- **fig07_section_AC2021_west.png** — вертикальный разрез западной части
-  Баренцева моря (ст. AT21_001-5 … AT21_013-1, август 2021 г., НЭС
-  «Академик Трёшников») по 7 характеристикам: температура, солёность,
-  растворённый O₂ (мл/л), фосфаты, насыщение O₂ (%), кремний, NO₃+NO₂.
-  Оформление в стиле ODV: ось X — широта (север слева), линия дна по параметру
-  «Elevation of event» с тёмной заливкой ниже, тонкие изолинии с подписями.
-- **fig08_map_sections.png** — карта разрезов 2021 г. (Arctic Century) и
-  июля 2025 г. (В–А, Н–РГ, С–Ж — схематично по названиям опорных пунктов)
-  в полярной стереографической проекции (истинный масштаб 75° с.ш.,
-  центральный меридиан 45° в.д.), береговая линия Natural Earth 10m.
+- **fig07_section_AC2021_west.png** — vertical section across the western
+  Barents Sea (st. AT21_001-5 … AT21_013-1, August 2021, R/V "Akademik
+  Tryoshnikov") for 7 characteristics: temperature, salinity, dissolved O₂
+  (ml/l), phosphates, O₂ saturation (%), silicate, NO₃+NO₂. ODV-style
+  layout: x-axis is latitude (north on the left), the bottom line follows
+  the "Elevation of event" metadata with a dark fill below, sparse labelled
+  contour lines.
+- **fig08_map_sections.png** — map of the 2021 (Arctic Century) and July
+  2025 sections (V–A, NB–RG, S–Z — schematic, by reference point names) in
+  a polar stereographic projection (true scale at 75°N, central meridian
+  45°E), Natural Earth 10m coastline.
 
-## Данные
+## Data
 
-Бутылочные данные экспедиции Arctic Century (AT21):
-Gangnus, I. и др. (2022): Nutrients, oxygen, total alkalinity, pH, and physical
+Bottle data of the Arctic Century expedition (AT21) are included in this
+repository (file `data/ArcticCentury_nutrients.tab`):
+
+Gangnus, I., Makhotin, M., Cherniavskaia, E., Hölemann, J.A., Kusse-Tiuz, N.,
+Lavinen, N., Malinovskiy, S., Merkulov, V., Ruiz-Castillo, E., Viazigina, N.,
+Kassens, H. (2022): Nutrients, oxygen, total alkalinity, pH, and physical
 oceanography measured on water bottle samples during Akademik Tryoshnikov
-cruise Arctic Century 2021 Expedition (AT21), Arctic Ocean.
-PANGAEA, **https://doi.org/10.1594/PANGAEA.947808**
+cruise Arctic Century 2021 Expedition (AT21), Arctic Ocean. PANGAEA,
+**https://doi.org/10.1594/PANGAEA.947808**
 
-Скачайте файл `ArcticCentury_nutrients.tab` и положите его в `data/`.
-
-## Запуск
+## How to run
 
 ```bash
 pip install -r requirements.txt
-python parse_data.py           # разбор .tab -> data/*.pkl + статистика разреза
-python plot_section2021.py     # figs/fig07_section_AC2021_west.png
-python plot_map_polar.py       # figs/fig08_map_sections.png
+python parse_data.py           # parse .tab -> data/*.pkl + section statistics
+python plot_section2021.py      # figs/fig07_section_AC2021_west.png
+python plot_map_polar.py        # figs/fig08_map_sections.png
 ```
 
-При первом запуске `plot_map_polar.py` автоматически скачивает береговую
-линию Natural Earth 10m (~10 МБ) в `geo/`.
+On the first run `plot_map_polar.py` automatically downloads the Natural
+Earth 10m coastline (~10 MB) into `geo/`.
 
-## Метод
+## Method
 
-- **Интерполяция разреза** — оптимальная интерполяция (кригинг) с гауссовой
-  функцией корреляции: радиусы корреляции 0.4° по широте и 45 м по глубине,
-  наггет 0.03. Это практический аналог DIVA (Data-Interpolating Variational
-  Analysis): пакет `divand` недоступен в среде без установки пакетов,
-  поэтому реализована ОИ с гауссовой корреляцией, дающая гладкие поля без
-  «ухода» за пределы диапазона данных. Переключается константой `METHOD`
-  (`'oi'` — по умолчанию, `'linear'` — линейная интерполяция по триангуляции
-  Делоне).
-- **Линия дна** — из метаданных станций PANGAEA («Elevation of event»,
-  глубина = −Elevation), а не по самой глубокой пробе.
-- **Цветовые шкалы** (заказаны для отчёта): T — jet (−2…3.5 °C);
-  S — viridis (32.5…35); O₂ мл/л и PO₄ — белый→фиолетовый (PO₄ 0…1.75);
-  насыщение O₂ — белый→синий→фиолетовый (0…130 %); Si — белый→зелёный→синий;
-  NO₃+NO₂ — белый→оранжевый→красный.
-- **Шаг цветовой заливки**: T — 0.1 °C; S — 0.05; O₂ мл/л — 0.5; Si — 1 мкмоль/л;
-  O₂ % — 5 %. Изолинии — редкие, с подписями (T — через 1 °C, S — через 0.5,
-  PO₄ — через 0.25, O₂ % — через 10 %, NO₃+NO₂ — через 2 мкмоль/л).
-- **Пропорции поля каждой панели** — 11 : 4.5 (без подписей и цветовой шкалы),
-  как в эталонном рисунке ODV.
+- **Section interpolation** — objective analysis (kriging) with a Gaussian
+  correlation function: correlation radii 0.4° in latitude and 45 m in
+  depth, nugget 0.03. This is a practical analogue of DIVA
+  (Data-Interpolating Variational Analysis): the `divand` package cannot be
+  installed in the environment, so OA with a Gaussian correlation was
+  implemented, which produces smooth fields without overshooting beyond the
+  data range. Switch with the `METHOD` constant (`'oi'` — default,
+  `'linear'` — linear interpolation on a Delaunay triangulation).
+- **Bottom line** — from the PANGAEA station metadata ("Elevation of event",
+  depth = −Elevation), not from the deepest sample.
+- **Color scales** (as specified for the report): T — jet (−2…3.5 °C);
+  S — viridis (32.5…35); O₂ ml/l and PO₄ — white→purple (PO₄ 0…1.75);
+  O₂ saturation — white→blue→purple (0…130 %); Si — white→green→blue;
+  NO₃+NO₂ — white→orange→red.
+- **Contour-fill steps**: T — 0.1 °C; S — 0.05; O₂ ml/l — 0.5; Si — 1 µmol/l;
+  O₂ % — 5 %. Contour lines are sparse and labelled (T — every 1 °C,
+  S — every 0.5, PO₄ — every 0.25, O₂ % — every 10 %, NO₃+NO₂ — every
+  2 µmol/l).
+- **Panel plot-area aspect ratio** — 11 : 4.5 (excluding labels and color
+  bars), as in the reference ODV figure.
+- **Labels** — English by default; set `LANG = 'ru'` in the two plotting
+  scripts to reproduce the Russian-labelled figures used in the report.
 
-## Файлы
+## Files
 
-| Файл | Назначение |
+| File | Purpose |
 | --- | --- |
-| `parse_data.py` | Разбор PANGAEA .tab, выделение западного разреза, статистика |
-| `plot_section2021.py` | Рис. 7: разрез по 7 параметрам в стиле ODV |
-| `plot_map_polar.py` | Рис. 8: карта разрезов 2021/2025 в полярной стереографической проекции |
-| `ne_coast.py` | Береговая линия Natural Earth 10m (данные cartopy), без cartopy |
+| `data/ArcticCentury_nutrients.tab` | Source bottle data (PANGAEA, doi:10.1594/PANGAEA.947808) |
+| `parse_data.py` | Parse the PANGAEA .tab, extract the western section, statistics |
+| `plot_section2021.py` | Fig. 7: 7-parameter ODV-style section |
+| `plot_map_polar.py` | Fig. 8: map of the 2021/2025 sections, polar stereographic projection |
+| `ne_coast.py` | Natural Earth 10m coastline (cartopy data), no cartopy needed |
