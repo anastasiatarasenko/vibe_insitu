@@ -66,7 +66,7 @@ L = {
     'en': dict(
         lon_fmt='%d°E', lat_fmt='%d°',
         legend1='Arctic Century western section, 2021 (AT21_001-5 – AT21_013-1)',
-        legend2='July 2025 sections (schematic): V–A, NB–RG, S–Z',
+        legend2='July 2025 sections (schematic): В–А, Н–РГ, С–Ж (as in the Russian report)',
         title=('Sections of 2021 (Arctic Century) and July 2025 in the Barents Sea.\n'
                'Polar stereographic projection (true scale 75°N, central meridian 45°E);\n'
                'coastline: Natural Earth, 10m (cartopy data). The 2025 sections are shown\n'
